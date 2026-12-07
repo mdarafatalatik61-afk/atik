@@ -1,0 +1,148 @@
+<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>ATiK ~ 💲💵</title>
+<style>
+:root{--bg:#f4f6fb;--c:#fff;--t:#1d2230;--m:#6b7280;--l:#e3e6ee;--r:#d90429;--a:#2563eb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10131a;--c:#1b2030;--t:#eef0f5;--m:#9aa3b5;--l:#2b3246;--r:#ff4d6d;--a:#6ea0ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:15px system-ui,sans-serif;max-width:560px;margin:auto;padding:12px}
+.card{background:var(--c);border:1px solid var(--l);border-radius:14px;padding:12px;margin-bottom:12px}
+h1{margin:0;font-size:22px}h3{margin:0 0 8px;font-size:15px}small{color:var(--m)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bal{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}
+.bal b{display:block;font-size:30px;font-weight:900;color:var(--r)}
+button,input,select{font:inherit;color:var(--t);background:var(--bg);border:1px solid var(--l);border-radius:10px;padding:8px}
+button{cursor:pointer}button.on,button.p{background:var(--a);color:#fff;border-color:var(--a)}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{flex:1}
+.bar{height:8px;background:var(--l);border-radius:8px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--a)}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}.g3 b{display:block;font-size:17px}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:6px}.f>*{width:100%}.full{grid-column:1/-1}
+.it{display:flex;justify-content:space-between;align-items:center;padding:8px;border-bottom:1px solid var(--l);border-left:4px solid transparent}
+#ban{display:none;padding:10px;border-radius:12px;margin-bottom:12px;font-weight:700;text-align:center;color:#111}
+#md{display:none;position:fixed;inset:0;background:#0009;padding:16px;overflow:auto}
+#md>div{background:#fff;color:#111;max-width:420px;margin:auto;padding:16px;border-radius:8px;font-family:monospace;font-size:13px}
+#md hr{border:0;border-top:1px dashed #888}
+.x{color:var(--r);border:0;background:none}
+</style><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+</head><body>
+<div class="row" style="margin-bottom:6px"><div id="pf" class="row" style="justify-content:flex-start;min-width:0"></div><div style="flex:none"><button id="cb" onclick="cur()"></button> <button id="eb" onclick="ed()">✏️ Edit</button> <button onclick="out()" title="লগআউট" aria-label="লগআউট">🚪</button></div></div><h1 style="margin-bottom:10px">ATiK ~ 💲💵</h1>
+<div id="ban"></div>
+<div class="card" id="top"></div>
+<div class="tabs"><button data-p="d" onclick="sp_('d')">দৈনিক</button><button data-p="w" onclick="sp_('w')">সাপ্তাহিক</button><button data-p="m" onclick="sp_('m')">মাসিক</button></div>
+<div class="card" id="sum"></div>
+<div class="card" id="meal"></div>
+<div class="card" id="add" style="display:none"><h3>➕ নতুন খরচ</h3><div class="f">
+<select id="cat" onchange="subv()"></select><select id="sub"></select>
+<input id="amt" type="number" inputmode="decimal" placeholder="পরিমাণ"><select id="oc"><option>৳</option><option>$</option></select>
+<select id="src"><option value="cash">নগদ থেকে</option><option value="bank">ব্যাংক/কার্ড থেকে</option></select><input id="dt" type="date">
+<input id="nt" class="full" placeholder="নোট (ঐচ্ছিক)"><button class="p full" onclick="addE()">যোগ করুন</button></div></div>
+<div class="card" id="mny" style="display:none"><h3>💰 টাকা / ডলার যোগ করুন</h3><div class="f"><select id="mt"><option value="cash">💵 নগদে</option><option value="bank">🏦 ব্যাংক/কার্ডে</option></select><select id="mc"><option>৳</option><option>$</option></select><input id="ma" class="full" type="number" inputmode="decimal" placeholder="পরিমাণ"><button class="p full" onclick="addM()">ব্যালেন্সে যোগ করুন</button></div></div>
+<div class="card" id="set" style="display:none"></div>
+<div class="card"><div class="row"><h3>📋 খরচের তালিকা</h3><button onclick="rc()">🧾 রিসিপ্ট</button></div><div id="list"></div></div>
+<input type="file" id="pc" accept="image/*" hidden onchange="chg(this)">
+<div id="au" style="display:flex;position:fixed;inset:0;z-index:5;background:var(--bg);align-items:center;justify-content:center;padding:16px;overflow:auto"><div class="card">লোড হচ্ছে…</div></div>
+<div id="md" onclick="this.style.display='none'"><div onclick="event.stopPropagation()"><div id="rt"></div><button class="p" style="width:100%;margin-top:8px" onclick="cp()">📋 কপি</button> <button style="width:100%;margin-top:6px" onclick="md.style.display='none'">বন্ধ</button></div></div>
+<script>
+let K='atik1';const $=i=>document.getElementById(i),md=$('md');
+const CATS={Room:'🏠',Meal:'🍽️',WiFi:'📶',Gas:'🔥',Education:'📚',Me:'🙋'},MEALS=['Breakfast','Lunch','Dinner'];
+let S={},ACC={},U=null,am='l',ph='';const rd=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(x){return null}},wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(x){}};ACC=rd('atik_acc')||{};
+S=Object.assign({cash:0,bank:0,rate:120,cur:'BDT',bud:{d:0,w:0,m:0},ws:2,wd:[0,0,0,0,0,0,0],db:{},meal:{Breakfast:0,Lunch:0,Dinner:0},ex:[],sp:[],edit:false},S);
+let per='d',rtxt='';const DEF=JSON.stringify(S);
+let st=null;function save(){if(!U)return;clearTimeout(st);st=setTimeout(()=>{const d=JSON.parse(JSON.stringify(S));delete d.edit;fs.doc('users/'+U.uid).set({name:U.name,photo:U.photo||'',data:JSON.stringify(d)}).catch(x=>console.error(x))},400)}
+const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>iso(new Date());
+const f=b=>S.cur=='BDT'?'৳'+Math.round(b).toLocaleString('en'):'$'+(b/S.rate).toFixed(2);
+const fromB=b=>S.cur=='BDT'?Math.round(b):+(b/S.rate).toFixed(2);
+const toB=v=>(+v||0)*(S.cur=='BDT'?1:S.rate);
+const spOf=d=>S.sp.find(s=>s.date==d);
+function range(){const n=new Date();if(per=='d')return[today(),today()];
+if(per=='m')return[iso(new Date(n.getFullYear(),n.getMonth(),1)),iso(new Date(n.getFullYear(),n.getMonth()+1,0))];
+const a=new Date(n);a.setDate(n.getDate()-((n.getDay()-S.ws+7)%7));const b=new Date(a);b.setDate(a.getDate()+6);return[iso(a),iso(b)]}
+const items=()=>{const[a,b]=range();return S.ex.filter(x=>x.date>=a&&x.date<=b).sort((x,y)=>y.date.localeCompare(x.date)||y.id-x.id)};
+const mult=()=>per=='d'?1:per=='w'?7:new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate();
+const PN={d:'আজ',w:'এই সপ্তাহ',m:'এই মাস'},PG={d:'আজকের',w:'এই সপ্তাহের',m:'এই মাসের'};
+const WD=['Sat','Sun','Mon','Tue','Wed','Thu','Fri'];
+const wi=d=>(new Date(d+'T00:00').getDay()+1)%7;
+const dayB=d=>S.db[d]!=null?S.db[d]:(S.wd[wi(d)]||S.bud.d||0);
+const fd=d=>new Date(d+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function pl(){const[a,b]=range(),x=new Date(a+'T00:00'),y=new Date(b+'T00:00');if(per=='d')return fd(a);if(per=='m')return MN[x.getMonth()]+' '+x.getFullYear();return 'W-'+String(Math.floor((x.getDate()-1)/7)+1).padStart(2,'0')+' ('+DN[x.getDay()]+'-'+DN[y.getDay()]+') '+MN[x.getMonth()]+' '+x.getFullYear()}
+function pb(){if(per=='d')return dayB(today());if(S.bud[per])return S.bud[per];const[a,b]=range();let s=0;for(let d=new Date(a+'T00:00');iso(d)<=b;d.setDate(d.getDate()+1))s+=dayB(iso(d));return s}
+const sp_=p=>{per=p;R()};
+async function hx(p,s){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(s),iterations:100000,hash:'SHA-256'},k,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const nid=s=>{s=s.trim().toLowerCase();return s.includes('@')?s:s.replace(/[\s\-()]/g,'')};
+function pick(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=128;const m=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,128,128);ph=c.toDataURL('image/jpeg',.8);$('pv').src=ph;$('pv').style.display='block'};im.src=r.result};r.readAsDataURL(f)}
+let fp=null;
+function AU(){if(am=='f')return AF();$('au').style.display='flex';$('au').innerHTML=`<div class="card" style="width:100%;max-width:380px"><h1 style="text-align:center">ATiK ~ 💲💵</h1><div class="tabs" style="margin-top:12px"><button class="${am=='l'?'on':''}" onclick="am='l';AU()">লগইন</button><button class="${am=='r'?'on':''}" onclick="am='r';AU()">রেজিস্টার</button></div><div class="f">${am=='r'?`<input id="an" class="full" placeholder="আপনার নাম"><label class="full"><small>ছবি (ঐচ্ছিক)</small><input type="file" accept="image/*" onchange="pick(this)"></label><img id="pv" style="display:none;width:64px;height:64px;border-radius:50%;object-fit:cover">`:''}<input id="ai" class="full" placeholder="ইমেইল" autocomplete="username"><input id="ap" class="full" type="password" placeholder="পাসওয়ার্ড" autocomplete="${am=='r'?'new-password':'current-password'}">${am=='r'?'<input id="ap2" class="full" type="password" placeholder="পাসওয়ার্ড আবার দিন">':''}<div id="er" class="full" style="color:var(--r)"></div><button class="p full" onclick="go()">${am=='r'?'আইডি তৈরি করুন':'লগইন করুন'}</button>${am=='l'?'<button class="full" onclick="fg()">পাসওয়ার্ড ভুলে গেছেন?</button>':''}</div></div>`}
+function fg(){am='f';fp=null;AU()}
+function AF(){$('au').style.display='flex';$('au').innerHTML=`<div class="card" style="width:100%;max-width:380px"><h1 style="text-align:center">🔑 পাসওয়ার্ড রিসেট</h1><div class="f" style="margin-top:12px"><input id="ai" class="full" type="email" placeholder="আপনার ইমেইল"><button class="p full" onclick="rst()">রিসেট লিংক পাঠান</button><div id="er" class="full" style="color:var(--r)"></div><button class="full" onclick="am='l';AU()">← লগইনে ফিরুন</button></div></div>`}
+const EM={'auth/email-already-in-use':'এই ইমেইল আগেই ব্যবহার হয়েছে, লগইন করুন','auth/invalid-credential':'ইমেইল বা পাসওয়ার্ড ভুল','auth/wrong-password':'ইমেইল বা পাসওয়ার্ড ভুল','auth/user-not-found':'ইমেইল বা পাসওয়ার্ড ভুল','auth/weak-password':'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন','auth/invalid-email':'সঠিক ইমেইল দিন','auth/too-many-requests':'অনেকবার চেষ্টা হয়েছে, কিছুক্ষণ পরে চেষ্টা করুন','auth/network-request-failed':'ইন্টারনেট সংযোগ দেখুন'};
+const emsg=x=>(EM[x.code]||'সমস্যা হয়েছে: '+(x.code||x.message));
+async function rst(){const er=$('er'),m=$('ai').value.trim();er.style.color='var(--r)';if(!m)return er.textContent='ইমেইল দিন';try{await auth.sendPasswordResetEmail(m);er.style.color='var(--a)';er.textContent='রিসেট লিংক ইমেইলে পাঠানো হয়েছে (স্প্যাম ফোল্ডারও দেখুন)'}catch(x){er.textContent=emsg(x)}}
+
+
+function chg(i){const f=i.files[0];if(!f||!U)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=128;const m=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,128,128);U.photo=c.toDataURL('image/jpeg',.8);save();R()};im.src=r.result};r.readAsDataURL(f);i.value=''}
+async function go(){const er=$('er');er.style.color='var(--r)';er.textContent='';const m=$('ai').value.trim().toLowerCase(),pw=$('ap').value;
+if(!/^\S+@\S+\.\S+$/.test(m))return er.textContent='সঠিক ইমেইল দিন';
+try{if(am=='r'){const nm=$('an').value.trim();if(!nm)return er.textContent='নাম দিন';if(pw.length<6)return er.textContent='পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন';if(pw!==$('ap2').value)return er.textContent='পাসওয়ার্ড মিলছে না';
+const c=await auth.createUserWithEmailAndPassword(m,pw);await c.user.updateProfile({displayName:nm});try{localStorage.setItem('atik_ph_'+c.user.uid,ph)}catch(x){}await c.user.sendEmailVerification();await auth.signOut();am='l';AU();$('er').style.color='var(--a)';$('er').textContent='✅ আইডি তৈরি হয়েছে। ইমেইলে ভেরিফিকেশন লিংক পাঠানো হয়েছে, লিংকে চাপুন, তারপর লগইন করুন (স্প্যাম ফোল্ডারও দেখুন)'}
+else{const c=await auth.signInWithEmailAndPassword(m,pw);if(!c.user.emailVerified){await c.user.sendEmailVerification().catch(()=>{});await auth.signOut();er.textContent='ইমেইল এখনো যাচাই হয়নি। নতুন ভেরিফিকেশন লিংক পাঠানো হয়েছে, লিংকে চাপুন, তারপর লগইন করুন'}}
+}catch(x){er.textContent=emsg(x)}}
+
+function out(){auth.signOut()}
+function cur(){S.cur=S.cur=='BDT'?'USD':'BDT';save();R()}
+function ed(){S.edit=!S.edit;save();R()}
+function addE(){const v=+$('amt').value;if(!v||v<=0)return;const b=$('oc').value=='$'?v*S.rate:v,src=$('src').value;
+const cat=$('cat').value;S.ex.push({id:Date.now(),date:$('dt').value||today(),cat,sub:cat=='Meal'?$('sub').value:'',amt:b,src,note:$('nt').value});
+S[src]-=b;$('amt').value='';$('nt').value='';save();R()}
+function addM(){const v=+$('ma').value;if(!v||v<=0)return;S[$('mt').value]+=$('mc').value=='$'?v*S.rate:v;$('ma').value='';save();R()}
+function del(id){const x=S.ex.find(y=>y.id==id);if(!x)return;S[x.src||'cash']+=x.amt;S.ex=S.ex.filter(y=>y.id!=id);save();R()}
+function setv(k,v){const b=toB(v);if(k=='rate')S.rate=+v||120;else if(k.startsWith('wd'))S.wd[+k.slice(2)]=b;else if(k=='cash'||k=='bank')S[k]=b;else if(k.startsWith('ml'))S.meal[k.slice(2)]=b;else S.bud[k[1]]=b;save();R()}
+function addDb(){const d=$('dd').value,v=$('da').value;if(!d||v==='')return;S.db[d]=toB(v);save();R()}
+function delDb(d){delete S.db[d];save();R()}
+function addSp(){const d=$('sd').value;if(!d)return;S.sp=S.sp.filter(s=>s.date!=d);S.sp.push({date:d,label:$('sl').value||'বিশেষ দিন',color:$('sc').value});save();R()}
+function delSp(d){S.sp=S.sp.filter(s=>s.date!=d);save();R()}
+function subv(){$('sub').style.display=$('cat').value=='Meal'?'':'none'}
+function R(){
+if(U)$('pf').innerHTML=(U.photo?`<img onclick="$('pc').click()" src="${U.photo}" style="cursor:pointer;width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none">`:`<span onclick="$('pc').click()" style="cursor:pointer;width:40px;height:40px;border-radius:50%;background:var(--a);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none">${e(U.name[0]||'?').toUpperCase()}</span>`)+`<b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e(U.name)}</b>`;
+$('cb').textContent=S.cur=='BDT'?'৳ → $':'$ → ৳';$('eb').className=S.edit?'on':'';
+document.querySelectorAll('.tabs button').forEach(b=>b.className=b.dataset.p==per?'on':'');
+$('add').style.display=$('mny').style.display=$('set').style.display=S.edit?'':'none';
+const t=spOf(today()),ban=$('ban');ban.style.display=t?'block':'none';if(t){ban.style.background=t.color;ban.textContent='🎉 আজ '+t.label}
+$('top').innerHTML=`<div class="bal"><div><small>💵 নগদ টাকা</small><b>${f(S.cash)}</b></div><div><small>🏦 ব্যাংক / কার্ড</small><b>${f(S.bank)}</b></div></div>`;
+const L=items(),used=L.reduce((s,x)=>s+x.amt,0),bud=pb(),left=bud-used;
+$('sum').innerHTML=`<h3>${PG[per]} হিসাব</h3><div style="margin:-4px 0 8px"><b>${pl()}</b>${per=='w'?' <small>'+range().map(d=>fd(d).replace(/^\w+,? /,'')).join(' – ')+'</small>':''}</div><div class="g3"><div><small>ব্যবহৃত</small><b>${f(used)}</b></div><div><small>বাজেট</small><b>${bud?f(bud):'—'}</b></div><div><small>অবশিষ্ট</small><b style="color:${left<0?'var(--r)':'inherit'}">${bud?f(left):'—'}</b></div></div>
+<div class="bar"><i style="width:${bud?Math.min(100,used/bud*100):0}%"></i></div>`+Object.keys(CATS).map(c=>{const s=L.filter(x=>x.cat==c).reduce((a,x)=>a+x.amt,0);return`<div class="row"><span>${CATS[c]} ${c}</span><b>${f(s)}</b></div>`}).join('');
+$('meal').innerHTML=`<h3>🍽️ Meal (${PN[per]})</h3>`+MEALS.map(m=>{const s=L.filter(x=>x.sub==m).reduce((a,x)=>a+x.amt,0),b=(S.meal[m]||0)*mult();return`<div class="row"><span>${m}</span><span>${f(s)} / ${b?f(b):'—'}</span></div><div class="bar"><i style="width:${b?Math.min(100,s/b*100):0}%;background:${s>b&&b?'var(--r)':'var(--a)'}"></i></div>`}).join('');
+$('list').innerHTML=L.length?L.map(x=>{const s=spOf(x.date);return`<div class="it" style="${s?`border-left-color:${s.color};background:${s.color}33`:''}"><div>${CATS[x.cat]} ${x.cat}${x.sub?' · '+x.sub:''}<br><small>${x.date}${s?' · 🎉'+e(s.label):''}${x.note?' · '+e(x.note):''}</small></div><div><b>${f(x.amt)}</b>${S.edit?` <button class="x" onclick="del(${x.id})">🗑️</button>`:''}</div></div>`}).join(''):'<small>কোনো খরচ নেই</small>';
+const u=S.cur=='BDT'?'৳':'$',inp=(k,v)=>`<input type="number" value="${fromB(v)}" onchange="setv('${k}',this.value)">`;
+if(S.edit)$('set').innerHTML=`<div class="row"><h3>⚙️ সেটিংস (${u})</h3><button onclick="out()">🚪 লগআউট</button></div><div class="f"><label><small>নগদ</small>${inp('cash',S.cash)}</label><label><small>ব্যাংক/কার্ড</small>${inp('bank',S.bank)}</label>
+<label class="full"><small>১ $ = কত ৳</small><input type="number" value="${S.rate}" onchange="setv('rate',this.value)"></label>
+<label class="full"><small>সপ্তাহ শুরু হয় যে বার থেকে</small><select onchange="S.ws=+this.value;save();R()">${DN.map((n,i)=>`<option value="${i}"${S.ws==i?' selected':''}>${n}</option>`).join('')}</select></label><button class="full" onclick="$('pc').click()">📷 প্রোফাইল ছবি পরিবর্তন</button>
+<label><small>দৈনিক বাজেট</small>${inp('bd',S.bud.d)}</label><label><small>সাপ্তাহিক বাজেট</small>${inp('bw',S.bud.w)}</label><label><small>মাসিক বাজেট</small>${inp('bm',S.bud.m)}</label>
+${MEALS.map(m=>`<label><small>${m} (দৈনিক)</small>${inp('ml'+m,S.meal[m])}</label>`).join('')}</div>
+<h3 style="margin-top:12px">📅 বারভিত্তিক দৈনিক বাজেট (${u})</h3><div class="f">${WD.map((n,i)=>`<label><small>${n}</small>${inp('wd'+i,S.wd[i])}</label>`).join('')}</div><small>০ রাখলে সাধারণ দৈনিক বাজেট ধরা হবে</small>
+<h3 style="margin-top:12px">📆 নির্দিষ্ট তারিখের বাজেট (${u})</h3><div class="f"><input id="dd" type="date"><input id="da" type="number" inputmode="decimal" placeholder="পরিমাণ"><button class="p full" onclick="addDb()">তারিখের বাজেট সেট করুন</button></div>${Object.keys(S.db).sort().map(d=>`<div class="row" style="margin-top:6px"><span>${fd(d)} · <b>${f(S.db[d])}</b></span><button class="x" onclick="delDb('${d}')">🗑️</button></div>`).join('')}
+<h3 style="margin-top:12px">🎉 Special Day</h3><div class="f"><input id="sd" type="date"><input id="sc" type="color" value="#ffb703"><input id="sl" class="full" placeholder="দিনের নাম (যেমন জন্মদিন)"><button class="p full" onclick="addSp()">বিশেষ দিন যোগ করুন</button></div>`+S.sp.map(s=>`<div class="row" style="margin-top:6px;padding:6px;border-radius:8px;background:${s.color}55"><span>${s.date} · ${e(s.label)}</span><button class="x" onclick="delSp('${s.date}')">🗑️</button></div>`).join('')}
+function rc(){const L=items().slice().reverse(),[a,b]=range(),tot=L.reduce((s,x)=>s+x.amt,0),bud=pb(),P=(s,n)=>String(s).padEnd(n).slice(0,n);
+let t=`ATiK ~ 💲💵 RECEIPT\n${PN[per]}: ${pl()}${per!='d'?' ('+a+' → '+b+')':''}\n--------------------------\n`;
+L.forEach(x=>t+=`${x.date.slice(5)} ${P(x.cat+(x.sub?'/'+x.sub:''),15)} ${f(x.amt)}\n${x.note?'   '+x.note+'\n':''}`);
+t+=`--------------------------\nমোট খরচ: ${f(tot)}\n`+(bud?`বাজেট: ${f(bud)}\nঅবশিষ্ট: ${f(bud-tot)}\n`:'')+`নগদ: ${f(S.cash)}\nব্যাংক/কার্ড: ${f(S.bank)}\n--------------------------\nতৈরি: ${new Date().toLocaleString('bn-BD')}`;
+rtxt=t;$('rt').innerHTML='<pre style="white-space:pre-wrap;margin:0">'+e(t)+'</pre>';md.style.display='block'}
+function cp(){try{navigator.clipboard.writeText(rtxt)}catch(x){}const r=document.createRange();r.selectNodeContents($('rt'));const s=getSelection();s.removeAllRanges();s.addRange(r)}
+$('cat').innerHTML=Object.keys(CATS).map(c=>`<option>${c}</option>`).join('');$('sub').innerHTML=MEALS.map(m=>`<option>${m}</option>`).join('');$('dt').value=today();subv();
+const firebaseConfig = {
+  apiKey: "AIzaSyAmjSB7CO9doKVu3fa0LBeTKXd31G_K5WE",
+  authDomain: "atik-expense.firebaseapp.com",
+  projectId: "atik-expense",
+  storageBucket: "atik-expense.firebasestorage.app",
+  messagingSenderId: "519472779155",
+  appId: "1:519472779155:web:4017221e4609f5755e6266"
+};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),fs=firebase.firestore();auth.languageCode='bn';let first=true;
+auth.onAuthStateChanged(async u=>{if(!u){U=null;S={};if(first||$('au').style.display=='none')AU();first=false;return}first=false;if(!u.emailVerified)return;
+try{const sn=await fs.doc('users/'+u.uid).get(),d=sn.exists?sn.data():null;S=Object.assign(JSON.parse(DEF),d&&d.data?JSON.parse(d.data):{});S.edit=false;let p0='';try{p0=localStorage.getItem('atik_ph_'+u.uid)||''}catch(x){}
+U={uid:u.uid,email:u.email,name:(d&&d.name)||u.displayName||u.email.split('@')[0],photo:(d&&d.photo)||p0};$('au').style.display='none';R();if(!d)save()}
+catch(x){console.error(x);AU();$('er').textContent='ডেটা লোড করা যায়নি, আবার চেষ্টা করুন'}});
+</script></body></html>
